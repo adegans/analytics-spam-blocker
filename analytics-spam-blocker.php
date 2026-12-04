@@ -5,7 +5,7 @@ Plugin URI: https://ajdg.solutions/product/analytics-spam-blocker/
 Author: Arnan de Gans
 Author URI: https://www.arnan.me/
 Description: Stop referrer spam from affecting your website analytics. Easily create a local blocklist and report new domains to stay on top of the issue.
-Version: 4.2.0.1
+Version: 4.3
 License: GPLv3
 
 Text Domain: analytics-spam-blocker
@@ -21,7 +21,7 @@ GooseUp: compatible
 
 /* ------------------------------------------------------------------------------------
 *  COPYRIGHT NOTICE
-*  Copyright 2016-2026 Arnan de Gans. All Rights Reserved.
+*  Copyright 2016-2027 Arnan de Gans. All Rights Reserved.
 
 *  COPYRIGHT NOTICES AND ALL THE COMMENTS SHOULD REMAIN INTACT.
 *  By using this code you agree to indemnify Arnan de Gans from any
@@ -36,8 +36,11 @@ include_once(plugin_dir_path(__FILE__).'/analytics-spam-blocker-functions.php');
 /*-----------------------------------------------------------*/
 
 /*--- Core --------------------------------------------------*/
+add_action('spamblocker_update_domains', 'spamblocker_get_spam_domains');
 register_activation_hook(__FILE__, 'spamblocker_activate');
-register_uninstall_hook(__FILE__, 'spamblocker_deactivate');
+register_deactivation_hook(__FILE__, 'spamblocker_deactivate');
+register_uninstall_hook(__FILE__, 'spamblocker_uninstall');
+
 add_action('init', 'spamblocker_init');
 
 if(is_admin()) {

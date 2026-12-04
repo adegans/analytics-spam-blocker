@@ -1,7 +1,7 @@
 === Analytics Spam Blocker ===
 Contributors: adegans
-Stable tag: 4.2.0.1
-Tested up to: 7.1
+Stable tag: 4.3
+Tested up to: 7.2
 Requires PHP: 8.0
 Requires at least: 5.8
 License: GPLv3
@@ -21,7 +21,11 @@ With **Analytics Spam Blocker** you can easily add new domains that you find and
 
 == Changelog ==
 
-= 4.2.0.1 - November 26, 2025 =
+= 4.3 - December 3, 2025 =
+* fix - Update check disabled on de-activation
+* fix - wp-cron event not populated with a function
+
+= 4.2.0.1 - November 26, 2026 =
 * update - Compatibility information
 
 = 4.2 - December 26, 2025 =

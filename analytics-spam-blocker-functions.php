@@ -1,7 +1,7 @@
 <?php
 /* ------------------------------------------------------------------------------------
 *  COPYRIGHT NOTICE
-*  Copyright 2016-2026 Arnan de Gans. All Rights Reserved.
+*  Copyright 2016-2027 Arnan de Gans. All Rights Reserved.
 
 *  COPYRIGHT NOTICES AND ALL THE COMMENTS SHOULD REMAIN INTACT.
 *  By using this code you agree to indemnify Arnan de Gans from any
@@ -18,7 +18,7 @@ function spamblocker_activate() {
 	// Defaults
 	add_option('ajdg_spamblocker_domains', array('updated' => 0, 'domain_count' => 0, 'domains' => array()));
 
-	if(!wp_next_scheduled('spamblocker_get_spam_domains')) wp_schedule_event(time() + 120, 'weekly', 'spamblocker_get_spam_domains');
+	if(!wp_next_scheduled('spamblocker_update_domains')) wp_schedule_event(time() + 120, 'weekly', 'spamblocker_update_domains');
 	spamblocker_get_spam_domains();
 
 	// Set up htaccess
@@ -36,14 +36,30 @@ function spamblocker_activate() {
  Purpose:	plugin de-activation routine
 -------------------------------------------------------------*/
 function spamblocker_deactivate() {
-	wp_clear_scheduled_hook('spamblocker_get_spam_domains');
+	wp_clear_scheduled_hook('spamblocker_update_domains');
+	wp_clear_scheduled_hook('spamblocker_get_spam_domains'); // Obsolete in 4.3
+	wp_clear_scheduled_hook('ajdg_api_stats_update'); // Obsolete in 4.0
+
+	// Clean .htaccess
+	if(is_writable(ABSPATH.'.htaccess')) {
+		spamblocker_clean_htaccess('# Analytics Spam Blocker - Start', '# Analytics Spam Blocker - End');
+	} else {
+		// Not writable
+		wp_die(_e('Your .htaccess file is not writable!'));
+	}
+}
+
+/*-------------------------------------------------------------
+ Name:      spamblocker_uninstall
+ Purpose:	plugin uninstall routine
+-------------------------------------------------------------*/
+function spamblocker_uninstall() {
 	delete_option('ajdg_spamblocker_domains');
 	delete_option('ajdg_activate_analytics-spam-blocker'); // Must match slug
 	delete_transient('ajdg_update_analytics-spam-blocker'); // Must match slug
 
 	delete_option('ajdg_spamblocker_hide_birthday'); // Obsolete in version 4.2
 	delete_option('ajdg_spamblocker_hide_review'); // Obsolete in 4.2
-	wp_clear_scheduled_hook('ajdg_api_stats_update'); // Obsolete in 4.0
 	delete_option('ajdg_spamblocker_updates'); // Obsolete in 4.0
 	delete_option('ajdg_activate_analytics-spam-blocker'); // Obsolete in 4.0
 	delete_option('ajdg_spamblocker_user'); // Obsolete in 4.0
